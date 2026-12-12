@@ -1,0 +1,2 @@
+Đã rollback: production -> v2 (release rel-529ea2c1e9)
+rollback wall time: 1.82 s

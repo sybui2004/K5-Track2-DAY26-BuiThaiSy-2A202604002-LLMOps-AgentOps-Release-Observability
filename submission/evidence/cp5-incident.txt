@@ -1,0 +1,29 @@
+CP5 — Sự cố INC-2612: hotfix v3 của đồng nghiệp (2026-12-12, giờ UTC theo audit)
+
+Timeline (audit_log.jsonl)
+  10:12:31 make-fault -> release/bundles/v3-hotfix.yaml, commit msg "Nâng model để tăng chất lượng phân loại", digest sha256:cd3e46f5dec07114
+  10:12:42 PR #3 mở -> CI eval-gate run 48961879770: FAIL (đỏ), không merge
+  10:13:26 rel-3ec877164f FAIL  blocked            production giữ v2
+  10:13:43 rel-f545c29106 FAIL  override-promoted  production -> v3 (emergency-promotion-v1, INC-2612)
+  10:13:43 eval --label production (run eval-main-acc3eec5, version v3-cd3e46f5) -> quan sát regression
+  10:13:52 rel-529ea2c1e9 ROLLBACK rolled-back      production -> v2 (1.82 s wall time)
+
+Thay đổi (run.py diff v2 vs v3-hotfix): chỉ trường pinned `model`: logix-mini -> logix-pro
+
+Gate (submission/reports/rel-3ec877164f-gate.json), baseline v2 vs candidate v3:
+  json_valid_rate   0.95  >= 0.95  OK
+  tool_error_rate   0.00  <= 0.05  OK
+  score_drop       -0.0667 <= 0.02 OK   (score 83.3% -> 90.0%: chất lượng TĂNG)
+  p95_latency_ratio 1.7568 <= 1.3  FAIL (1120 ms -> 1968 ms)
+  cost_ratio       16.6951 <= 2.0  FAIL ($0.000082 -> $0.001369 / item)
+
+Trace minh họa (candidate version cand-cd3e46f5 vs baseline v2-1dbf3fc4, cùng ticket):
+  T010 v3 44a1b633078ab38418153d4e3137fe29 1974.7 ms $0.001365 | v2 5165723333c903c2e8fcd38149f890bc 1131.3 ms $0.000082
+  T016 v3 cc4974e59616213505b57aa1ccc359ed 1968.3 ms $0.001368 | v2 394d9f01e088f21144c6acee3ccb4b6a 1120.3 ms $0.000082
+  T047 v3 c30927c3241ed080048a3d4b8f362598 1963.2 ms $0.001357 | v2 bda57a2b1adc4224062c0b7e664bbdf6 1120.4 ms $0.000081
+
+Nguyên nhân gốc: đổi model sang logix-pro (base latency 950 ms vs 350 ms, giá token ~16x) -> mỗi ticket chậm ~0.85 s và đắt ~16.7x.
+"Hotfix" tăng chất lượng 6.7 điểm nhưng vi phạm ngân sách latency/cost; commit message không nhắc tới đánh đổi này.
+
+Chỉ ngưỡng tuyệt đối có bắt được không? KHÔNG. Policy chỉ có 2 ngưỡng tuyệt đối (json_valid_rate >= 0.95, tool_error_rate <= 0.05)
+và v3 đạt cả hai (0.95, 0.00). Lỗi chỉ lộ ra qua các check tương đối so với baseline (p95 x1.76, cost x16.7).
