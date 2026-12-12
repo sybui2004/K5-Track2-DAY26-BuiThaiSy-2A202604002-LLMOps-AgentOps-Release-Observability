@@ -1,0 +1,5 @@
+CP1 trace ids (Langfuse, project cmxk5lwrj028zad0kxrmiuv4o), kiểm bằng GET /api/public/v2/observations
+Example 1 (span tool say_hello):          4b4e6d0231861656d9e2d2499484b80a
+Example 2 hello-agent-request (tags google-adk, cookbook; metadata example=named-trace): 106aa8308ea194131c17542d6d8b9619
+Example 3 research-pipeline (agent_run researcher + writer, mỗi agent có call_llm + token): 4140b955428bd4c348bccff197a10bef
+Example 4 adk-request (score user-feedback=1):  9e8b2b0ea35fc22f7e5be3f62748b028

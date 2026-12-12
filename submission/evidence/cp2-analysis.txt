@@ -1,0 +1,9 @@
+CP2 — baseline v1 (version label v1-417e8368, digest sha256:417e8368e80dc27a, dataset ds-144cff157a)
+score 63.3% | category 80.0% | priority 60.0% | escalate 50.0% | json_valid 95.0% | tool_err 0.0% | p95 1074 ms | cost/item $0.000065
+Field yếu nhất: escalate (10/20 sai), kế đến priority (8/20 sai).
+Trace minh họa (report submission/reports/eval-v1-417e8368.json):
+- T001 trace a6c109e23dcc72a78688e2e9b6248934: giao trễ 2 ngày, gold P2/escalate=false, output escalate=true (chuyển cấp thừa).
+- T046 trace 41086183f27df54a618486ced25cd8cc: trễ 7 ngày, gold P1/escalate=true, output P1 nhưng escalate=false (bỏ sót chuyển cấp).
+- T019 trace 26c67071226f98a69891b4ba0e93a015: hỏng 11.5tr, gold P1/escalate=true, output P2/escalate=false (sai cả priority).
+Nguyên nhân: prompt v1 chỉ nói "priority là P1, P2 hoặc P3. escalate là true hoặc false", không có luật khi nào P1/P2/P3 hay khi nào escalate.
+Thí nghiệm sửa v1.yaml (temperature 0.2 -> 0.3): xem cp2-modify-v1.txt — CLI từ chối vì digest khác registry; đã hoàn tác.
