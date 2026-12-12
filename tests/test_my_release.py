@@ -70,6 +70,8 @@ def test_invalid_override_raises_without_side_effects(tmp_path, policy, bad):
         decide_and_record(release_id="rel-test", gate_result={"decision": "FAIL"}, candidate=FakeBundle(),
                           baseline_entry=reg.by_label(), registry=reg, audit_path=tmp_path / "audit.jsonl",
                           policy=policy, dataset_version="ds-x", evidence={}, actor="tester", override=bad)
+    # Luật 1: luôn register candidate (kể cả khi override sai) — nhưng không audit, không dời nhãn.
+    assert 2 in reg.versions and reg.versions[2]["digest"] == FakeBundle.digest
     assert not (tmp_path / "audit.jsonl").exists()
     assert reg.labels["production"] == 1
 

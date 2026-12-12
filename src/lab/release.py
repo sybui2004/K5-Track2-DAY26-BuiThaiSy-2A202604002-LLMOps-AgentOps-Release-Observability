@@ -63,6 +63,8 @@ def decide_and_record(*, release_id: str, gate_result: dict, candidate, baseline
        stage = "production"; override = dict override (nếu có) hoặc None;
        production_version_after = version đang giữ nhãn production SAU khi xử lý xong.
     """
+    entry = registry.register(candidate)  # luật 1: luôn đăng ký, kể cả khi override sai
+
     if override is not None:
         if not isinstance(override, dict):
             raise ValueError("Override phải là dict {name, reason, ticket}")
@@ -74,7 +76,6 @@ def decide_and_record(*, release_id: str, gate_result: dict, candidate, baseline
             if not isinstance(value, str) or not value.strip():
                 raise ValueError(f"Override cần '{key}' là chuỗi không rỗng")
 
-    entry = registry.register(candidate)
     decision = gate_result["decision"]
     if decision == "PASS":
         action = "promoted"
