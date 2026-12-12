@@ -61,6 +61,8 @@ def test_valid_override_promotes(tmp_path, policy):
     {**OVERRIDE, "reason": "   "},
     {**OVERRIDE, "ticket": None},
     {"name": "emergency-promotion-v1", "reason": "x"},
+    "emergency-promotion-v1",
+    ["emergency-promotion-v1", "x", "INC-1"],
 ])
 def test_invalid_override_raises_without_side_effects(tmp_path, policy, bad):
     reg = FakeRegistry()

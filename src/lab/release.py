@@ -64,6 +64,8 @@ def decide_and_record(*, release_id: str, gate_result: dict, candidate, baseline
        production_version_after = version đang giữ nhãn production SAU khi xử lý xong.
     """
     if override is not None:
+        if not isinstance(override, dict):
+            raise ValueError("Override phải là dict {name, reason, ticket}")
         name = override.get("name")
         if name not in policy.get("allowed_overrides", []):
             raise ValueError(f"Override '{name}' không nằm trong policy.allowed_overrides")
